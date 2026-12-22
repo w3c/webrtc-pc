@@ -16571,11 +16571,12 @@ interface RTCStatsReport {
           following example code might be used:
         </p>
         <pre class="example highlight">
-async function gatherStats(pc) {
+async function gatherStats(pc, intervalMs = 1000) {
   try {
-    const [sender] = pc.getSenders();
+    const sender = pc.getSenders().find(s =&gt; s.track?.kind === 'audio');
+    if (!sender) return;
     const baselineReport = await sender.getStats();
-    await new Promise(resolve =&gt; setTimeout(resolve, aBit)); // wait a bit
+    await new Promise(resolve =&gt; setTimeout(resolve, intervalMs));
     const currentReport = await sender.getStats();
 
     // compare the elements from the current report with the baseline
@@ -16588,8 +16589,10 @@ async function gatherStats(pc) {
 
       const remoteNow = currentReport.get(now.remoteId);
       const remoteBase = baselineReport.get(base.remoteId);
+      if (!remoteNow || !remoteBase || remoteNow.timestamp === remoteBase.timestamp) continue;
 
       const packetsSent = now.packetsSent - base.packetsSent;
+      if (packetsSent === 0) continue;
       const packetsReceived = remoteNow.packetsReceived -
                               remoteBase.packetsReceived;
 
