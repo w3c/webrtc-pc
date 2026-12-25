@@ -12,6 +12,7 @@ module.exports = async ({github, context, core}) => {
   const prAmendmentSection = Object.values(amendments).find(list => list.find(a => Array.isArray(a.pr) ? a.pr.includes(context.issue.number) : a.pr === context.issue.number ));
   if (!prAmendmentSection) {
     core.setFailed(`Pull request ${context.issue.number} not labeled as editorial and not referenced in amendments.json`);
+    return;
   }
   const prAmendment = prAmendmentSection.find(a => Array.isArray(a.pr) ? a.pr.includes(context.issue.number) : a.pr === context.issue.number );
   if (!prAmendment.testUpdates || !prAmendment.testUpdates.length === 0) {
